@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Make UBSan findings fail native checks and discover nested specs consistently.
+- Always rebuild in release mode before packaging and validate isolated source-gem
+  installation in CI.
 - Require Ruby 3.3 or newer.
 - Avoid intermediate overflow and underflow in vector magnitudes while preserving
   NaN propagation, including mixed NaN/infinity inputs.

@@ -24,6 +24,7 @@ when 'coverage'
   $LDFLAGS << ' --coverage'
 when 'sanitize'
   $CFLAGS << ' -O1 -g -fsanitize=address,undefined'
+  $CFLAGS << ' -fno-sanitize-recover=undefined'
   $CFLAGS << ' -fno-omit-frame-pointer'
   $LDFLAGS << ' -fsanitize=address,undefined'
 else

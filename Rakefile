@@ -11,7 +11,7 @@ require 'yard'
 
 desc 'Foo unit tests'
 RSpec::Core::RakeTask.new(:test) do |t|
-  t.pattern = 'spec/*_spec.rb'
+  # Let RSpec use its recursive discovery rule, just like direct `rspec` runs.
   t.verbose = true
 end
 
@@ -25,9 +25,6 @@ Rake::ExtensionTask.new do |ext|
 end
 
 task default: %i[compile test]
-
-# Never package immediately after an instrumented native build.
-task build: %i[clean compile]
 
 YARD::Rake::YardocTask.new(:yard) do |task|
   task.options = ['--fail-on-warning']
@@ -46,6 +43,18 @@ rebuild_and_test_native = lambda do |mode, test: true|
     'rake',
     *tasks
   )
+end
+
+# A fresh process reruns compile even after `rake compile build`.
+desc 'Clean and compile the native extension in release mode'
+task :release_rebuild do
+  rebuild_and_test_native.call('release', test: false)
+end
+Rake::Task[:build].enhance([:release_rebuild])
+
+desc 'Build, inspect, and install the source gem in isolation'
+task 'package:verify' => :build do
+  ruby 'script/check_package.rb', "pkg/#{gemspec.file_name}"
 end
 
 gcc_compiler = lambda do |task_name|

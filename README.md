@@ -54,6 +54,40 @@ as listed in Ruby's
 
 ## Contributing
 
+### Native checks
+
+After `bundle install`, run `bundle exec rake` to compile and test. Rake and
+direct `bundle exec rspec` runs use RSpec's recursive spec discovery, including
+nested directories under `spec/`.
+
+`bundle exec rake c:lint` rebuilds with strict compiler warnings. On Linux with
+a GCC-built Ruby, `bundle exec rake c:coverage` measures C coverage (requires
+`gcovr`), and `bundle exec rake c:sanitize` runs the suite with ASan and UBSan.
+Undefined-behavior findings fail the sanitizer task; leak detection is disabled.
+These tasks clean before rebuilding because compiler flags are not Make
+dependencies.
+
+`COVERAGE=true bundle exec rspec` measures Ruby coverage with SimpleCov; it does
+not measure C coverage or prove behavioral completeness. C coverage reports
+measurements without a minimum threshold. The ObjectSpace example smoke-tests
+the native memory-size callback without asserting its exact byte count.
+
+### Source package validation
+
+`bundle exec rake build` always cleans and rebuilds the checkout extension in
+release mode in a fresh subprocess before packaging, even when `FOO_NATIVE_MODE`
+is set to a development mode or `compile` already ran in the same invocation.
+The override applies only to that subprocess. `gem build foo.gemspec` alone
+creates a source archive; it does not compile the checkout.
+
+`bundle exec rake package:verify` builds the gem, checks its exact source-file
+manifest, then installs it offline into a temporary gem home. A separate Ruby
+process outside the checkout verifies that Ruby and native code load from that
+installation and exercises both test methods and a vector. Installation compiles
+the extension from packaged sources. CI runs this check in the quality job.
+When deliberately changing packaged files, update the independent manifest in
+`script/check_package.rb` as well as the gemspec if needed.
+
 1. Fork it
 2. Create your feature branch (`git checkout -b my-new-feature`)
 3. Commit your changes (`git commit -am 'Add some feature'`)
