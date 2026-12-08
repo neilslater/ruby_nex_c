@@ -44,8 +44,9 @@ describe Foo do
     end
 
     describe 'memory accounting' do
-      it 'reports the memory used by its native struct' do
-        # ObjectSpace invokes the typed-data dsize callback, covering the underlying C memory accounting.
+      it 'supports an ObjectSpace memory-size query' do
+        # Smoke-test the dsize callback; object overhead alone is also positive.
+        # This does not assert the number of native bytes reported.
         expect(ObjectSpace.memsize_of(vector)).to be_positive
       end
     end
